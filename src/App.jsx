@@ -77,10 +77,11 @@ function BrandMark({ compact = false }) {
   return (
     <a className={`brand ${compact ? 'brand--compact' : ''}`} href="#home" aria-label="Nakshatra Aura home">
       <svg className="brand__symbol" viewBox="0 0 64 64" aria-hidden="true">
-        <circle cx="32" cy="32" r="23" />
-        <circle cx="32" cy="32" r="18" />
-        <path d="M32 9 36 27 53 18 39 32 55 42 36 37 32 55 28 37 9 43 25 32 10 19 28 27Z" />
-        <circle cx="32" cy="32" r="4" />
+        <path d="M12 37a22 22 0 1 1 37-18A18 18 0 0 0 22 46" />
+        <ellipse cx="32" cy="31" rx="26" ry="9" transform="rotate(-25 32 31)" />
+        <circle cx="32" cy="31" r="15" />
+        <path d="m32 18 3.7 8.6 9.3-2.7-6.2 7.5 5.7 7.4-9.2-2.5L32 46l-3.3-8-9 3 6-7.5-6-7.7 9 2.8Z" />
+        <circle cx="32" cy="32" r="3" />
       </svg>
       <span className="brand__wordmark">
         <span>NAKSHATRA AURA</span>
