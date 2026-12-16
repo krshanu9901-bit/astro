@@ -7,7 +7,7 @@ const products = [
     subtitle: '7-Day Agarbatti Shield',
     detail: 'Hand-rolled · Personal protection',
     price: 349,
-    image: '/products/drishti-kavach.svg',
+    image: '/products/drishti-kavach.jpg',
     tag: 'Bestseller',
   },
   {
@@ -16,7 +16,7 @@ const products = [
     subtitle: 'Aura-cleansing Bath Salts',
     detail: 'Rock salt · Bhimseni camphor',
     price: 699,
-    image: '/products/drishti-nashta.svg',
+    image: '/products/drishti-nashta.jpg',
     tag: 'Ritual essential',
   },
   {
@@ -25,7 +25,7 @@ const products = [
     subtitle: 'Protective Roll-on Oil',
     detail: 'Oud · Vetiver · Everyday calm',
     price: 540,
-    image: '/products/kavach-tilak.svg',
+    image: '/products/kavach-tilak.jpg',
     tag: 'Made for you',
   },
 ];
@@ -75,18 +75,8 @@ function Icon({ name, size = 20, strokeWidth = 1.6 }) {
 
 function BrandMark({ compact = false }) {
   return (
-    <a className={`brand ${compact ? 'brand--compact' : ''}`} href="#home" aria-label="Nakshatra Aura home">
-      <svg className="brand__symbol" viewBox="0 0 64 64" aria-hidden="true">
-        <path d="M12 37a22 22 0 1 1 37-18A18 18 0 0 0 22 46" />
-        <ellipse cx="32" cy="31" rx="26" ry="9" transform="rotate(-25 32 31)" />
-        <circle cx="32" cy="31" r="15" />
-        <path d="m32 18 3.7 8.6 9.3-2.7-6.2 7.5 5.7 7.4-9.2-2.5L32 46l-3.3-8-9 3 6-7.5-6-7.7 9 2.8Z" />
-        <circle cx="32" cy="32" r="3" />
-      </svg>
-      <span className="brand__wordmark">
-        <span>NAKSHATRA AURA</span>
-        {!compact && <small>TRADITIONS CÉLESTES</small>}
-      </span>
+    <a className={`brand ${compact ? 'brand--compact' : ''}`} href="#home" aria-label="Nakshatra Aura — Traditions Célestes home">
+      <img className="brand__logo" src="/brand-logo.png" alt="Nakshatra Aura — Traditions Célestes" />
     </a>
   );
 }
