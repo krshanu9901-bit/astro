@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 760">
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#343331"/><stop offset="1" stop-color="#121211"/></linearGradient>
+    <linearGradient id="box" x2="1" y2="1"><stop stop-color="#282725"/><stop offset=".5" stop-color="#111110"/><stop offset="1" stop-color="#393630"/></linearGradient>
+    <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#f0d99c"/><stop offset=".5" stop-color="#aa8042"/><stop offset="1" stop-color="#e6c77e"/></linearGradient>
+    <filter id="shadow"><feGaussianBlur stdDeviation="17"/></filter>
+  </defs>
+  <rect width="900" height="760" fill="url(#bg)"/>
+  <ellipse cx="451" cy="626" rx="330" ry="55" fill="#000" opacity=".65" filter="url(#shadow)"/>
+  <path d="M0 575 900 510v250H0Z" fill="#242321"/>
+  <path d="m76 620 274-77 427 78-287 92Z" fill="#393733" stroke="#5d5749" stroke-width="2"/>
+  <path d="m186 521 296-102 235 58-297 116Z" fill="#0b0b0b" stroke="#8e7045" stroke-width="3"/>
+  <path d="m186 521 234 72v-263l-234 70Z" fill="url(#box)" stroke="#ab8951" stroke-width="2"/>
+  <path d="m420 330 297 62v251l-297-50Z" fill="#171716" stroke="#82643c" stroke-width="2"/>
+  <path d="m451 367 231 48v202l-231-39Z" fill="#100f0e" stroke="#997746"/>
+  <g stroke="url(#gold)" stroke-width="5" stroke-linecap="round">
+    <path d="m478 545 112-143"/><path d="m501 550 112-143"/><path d="m524 554 112-143"/>
+    <path d="m547 558 112-143"/><path d="m570 562 112-143"/><path d="m483 578 112-143"/>
+    <path d="m506 582 112-143"/><path d="m529 586 112-143"/><path d="m552 590 112-143"/>
+  </g>
+  <g fill="none" stroke="url(#gold)" stroke-width="2">
+    <circle cx="308" cy="463" r="46"/><circle cx="308" cy="463" r="34"/>
+    <path d="m308 420 10 34 31-17-25 26 29 19-35-9-10 34-10-34-35 11 29-21-26-24 34 15Z"/>
+  </g>
+  <text x="308" y="540" fill="#ddc187" font-family="Georgia,serif" font-size="17" letter-spacing="4" text-anchor="middle">DRISHTI KAVACH</text>
+  <text x="308" y="565" fill="#a88a57" font-family="Georgia,serif" font-size="10" letter-spacing="3" text-anchor="middle">7 DAY AURA SHIELD</text>
+  <g fill="none" stroke="#cfac6b" opacity=".4"><circle cx="760" cy="112" r="145"/><circle cx="760" cy="112" r="126"/><path d="M630 112h260M760-18v260"/></g>
+  <circle cx="760" cy="112" r="3" fill="#f2d89a"/>
+</svg>

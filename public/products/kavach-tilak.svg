@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 760">
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#3b3936"/><stop offset="1" stop-color="#141413"/></linearGradient>
+    <linearGradient id="bottle" x2="1"><stop stop-color="#080808"/><stop offset=".4" stop-color="#282724"/><stop offset=".75" stop-color="#0d0d0c"/><stop offset="1" stop-color="#38352f"/></linearGradient>
+    <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#eddaaa"/><stop offset=".48" stop-color="#a27a42"/><stop offset="1" stop-color="#d8b977"/></linearGradient>
+    <filter id="shadow"><feGaussianBlur stdDeviation="20"/></filter>
+  </defs>
+  <rect width="900" height="760" fill="url(#bg)"/>
+  <ellipse cx="465" cy="660" rx="250" ry="45" fill="#000" opacity=".7" filter="url(#shadow)"/>
+  <path d="M0 625 900 582v178H0Z" fill="#252421"/>
+  <path d="m118 590 197-139 486 62-198 154Z" fill="#111110" stroke="#4f493e" stroke-width="3"/>
+  <path d="m118 590 197 77v-216l-197 139Z" fill="#191816" stroke="#675b45"/>
+  <path d="m315 451 486 62v154l-486-77Z" fill="#111110" stroke="#584931"/>
+  <path d="M395 280q0-20 21-20h122q21 0 21 20v58H395Z" fill="url(#gold)" stroke="#f1d89c" stroke-width="2"/>
+  <path d="M412 334h109l30 256q3 35-31 43H416q-34-8-31-43Z" fill="url(#bottle)" stroke="#9e7b46" stroke-width="3"/>
+  <path d="M421 363h91" stroke="#c9a361" stroke-width="2"/>
+  <g fill="none" stroke="url(#gold)" stroke-width="3">
+    <circle cx="466" cy="471" r="43"/><circle cx="466" cy="471" r="31"/>
+    <path d="m466 431 9 29 28-14-23 23 25 17-31-8-8 31-9-31-30 10 25-20-23-21 29 13Z"/>
+  </g>
+  <path d="M405 526h121M409 540h125" stroke="#a27a42" stroke-width="1" opacity=".6"/>
+  <text x="466" y="567" fill="#d8bd83" font-family="Georgia,serif" font-size="10" letter-spacing="2" text-anchor="middle">KAVACH TILAK</text>
+  <g fill="none" stroke="#cfac6b" opacity=".38"><circle cx="747" cy="117" r="132"/><circle cx="747" cy="117" r="113"/><path d="M634 117h226M747 4v226"/></g>
+</svg>

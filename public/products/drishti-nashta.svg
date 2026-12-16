@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 760">
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#393734"/><stop offset="1" stop-color="#151514"/></linearGradient>
+    <linearGradient id="jar" x2="1"><stop stop-color="#100f0e"/><stop offset=".5" stop-color="#292824"/><stop offset="1" stop-color="#0b0b0a"/></linearGradient>
+    <linearGradient id="lid" x2="0" y2="1"><stop stop-color="#f0d998"/><stop offset=".45" stop-color="#b58c4d"/><stop offset="1" stop-color="#70522f"/></linearGradient>
+    <filter id="shadow"><feGaussianBlur stdDeviation="22"/></filter>
+  </defs>
+  <rect width="900" height="760" fill="url(#bg)"/>
+  <ellipse cx="450" cy="640" rx="270" ry="50" fill="#000" opacity=".7" filter="url(#shadow)"/>
+  <path d="M0 624h900v136H0Z" fill="#252421"/>
+  <path d="M0 636q130-42 263 2t270 0 367 4v118H0Z" fill="#302e29"/>
+  <g fill="#e1c995" opacity=".95">
+    <circle cx="242" cy="572" r="14"/><circle cx="275" cy="590" r="18"/><circle cx="321" cy="578" r="12"/><circle cx="354" cy="600" r="16"/>
+    <circle cx="572" cy="604" r="14"/><circle cx="610" cy="580" r="18"/><circle cx="649" cy="603" r="12"/>
+  </g>
+  <g fill="#ae9a73"><circle cx="213" cy="610" r="8"/><circle cx="293" cy="620" r="9"/><circle cx="663" cy="628" r="8"/><circle cx="540" cy="624" r="7"/></g>
+  <path d="M337 273q0-30 31-30h164q31 0 31 30l25 290q0 54-57 54H368q-57 0-57-54Z" fill="url(#jar)" stroke="#5a4a32" stroke-width="3"/>
+  <path d="M340 270h220l-8 43H348Z" fill="#161513" stroke="#8c7046" stroke-width="2"/>
+  <path d="M333 204q0-24 28-24h178q28 0 28 24v50q0 24-28 24H361q-28 0-28-24Z" fill="url(#lid)" stroke="#f1dca4" stroke-width="2"/>
+  <path d="M337 224h226M340 239h220M350 191h200" stroke="#7d5e36" stroke-width="3" opacity=".65"/>
+  <g fill="none" stroke="#c6a161" stroke-width="3">
+    <circle cx="450" cy="424" r="63"/><circle cx="450" cy="424" r="46"/>
+    <path d="m450 365 13 45 42-22-34 36 39 27-48-12-12 48-13-48-47 15 39-30-35-33 46 21Z"/>
+  </g>
+  <path d="M222 482q-40-35 0-69t0-67M680 428q-40-35 0-69t0-67" fill="none" stroke="#ddd0b6" stroke-width="7" stroke-linecap="round" opacity=".15"/>
+  <g fill="none" stroke="#c6a161" opacity=".36"><circle cx="745" cy="119" r="135"/><circle cx="745" cy="119" r="116"/><path d="M629 119h232M745 3v232"/></g>
+</svg>
