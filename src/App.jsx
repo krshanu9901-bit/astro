@@ -197,6 +197,53 @@ function KundliChart() {
   );
 }
 
+function CosmicBlueprint() {
+  return (
+    <svg className="cosmic-blueprint" viewBox="0 0 500 500" role="img" aria-label="Animated cosmic blueprint with a Vedic birth chart, celestial orbits and planetary markers">
+      <defs>
+        <radialGradient id="blueprint-aura">
+          <stop offset="0" stopColor="#dfb96f" stopOpacity=".16" />
+          <stop offset=".65" stopColor="#dfb96f" stopOpacity=".035" />
+          <stop offset="1" stopColor="#dfb96f" stopOpacity="0" />
+        </radialGradient>
+        <filter id="blueprint-glow" x="-100%" y="-100%" width="300%" height="300%">
+          <feGaussianBlur stdDeviation="3.5" result="blur" />
+          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+      </defs>
+      <circle className="cosmic-blueprint__aura" cx="250" cy="250" r="230" fill="url(#blueprint-aura)" />
+      <g className="cosmic-blueprint__orbits">
+        <ellipse cx="250" cy="250" rx="218" ry="112" transform="rotate(-28 250 250)" />
+        <ellipse cx="250" cy="250" rx="202" ry="155" transform="rotate(38 250 250)" />
+        <circle cx="250" cy="250" r="226" />
+      </g>
+      <g className="cosmic-blueprint__chart-lines">
+        <rect x="76" y="76" width="348" height="348" />
+        <rect x="76" y="76" width="348" height="348" transform="rotate(45 250 250)" />
+        <path d="M76 76 424 424M424 76 76 424M250 76v348M76 250h348" />
+      </g>
+      <g className="cosmic-blueprint__houses">
+        <text x="250" y="129">SU</text><text x="335" y="173">MO</text>
+        <text x="378" y="256">MA</text><text x="334" y="342">RA</text>
+        <text x="250" y="382">VE</text><text x="164" y="342">ME</text>
+        <text x="122" y="256">JU</text><text x="164" y="173">SA</text>
+        <text x="250" y="254" className="cosmic-blueprint__center">✦</text>
+      </g>
+      <g className="cosmic-blueprint__numbers">
+        <text x="250" y="169">1</text><text x="320" y="204">2</text>
+        <text x="320" y="292">3</text><text x="250" y="330">4</text>
+        <text x="180" y="292">5</text><text x="180" y="204">6</text>
+      </g>
+      <g className="cosmic-blueprint__stars" filter="url(#blueprint-glow)">
+        <circle cx="94" cy="83" r="2.3" /><circle cx="404" cy="111" r="1.8" />
+        <circle cx="409" cy="407" r="2.1" /><circle cx="111" cy="403" r="1.7" />
+      </g>
+      <circle className="cosmic-blueprint__traveler cosmic-blueprint__traveler--one" cx="250" cy="24" r="4" />
+      <circle className="cosmic-blueprint__traveler cosmic-blueprint__traveler--two" cx="250" cy="24" r="3" />
+    </svg>
+  );
+}
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [cart, setCart] = useState([]);
@@ -486,9 +533,7 @@ function App() {
             </div>
             <div className="hero-art">
               <div className="hero-art__halo" />
-              <div className="hero-art__orbit hero-art__orbit--one" />
-              <div className="hero-art__orbit hero-art__orbit--two" />
-              <div className="hero-art__chart"><KundliChart /></div>
+              <div className="hero-art__chart"><CosmicBlueprint /></div>
               <div className="hero-art__moon">☾</div>
               <div className="hero-art__caption">
                 <span className="hero-art__caption-icon"><Icon name="sparkle" size={21} /></span>
