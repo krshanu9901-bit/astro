@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { calculateVedicChart, formatDegrees, ZODIAC_SIGNS } from './astrology.js';
 
 const products = [
   {
@@ -53,6 +54,37 @@ const plans = [
   { name: 'Yearly', duration: '12 months', detail: 'Your year, in perspective' },
 ];
 
+const CHAT_STORAGE_KEY = 'nakshatra-aura:reading:v1';
+const DAILY_QUESTION_KEY = 'nakshatra-aura:daily-question:v1';
+
+function getTodayKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+function getSavedReading() {
+  try {
+    const saved = localStorage.getItem(CHAT_STORAGE_KEY);
+    if (!saved) return null;
+    const value = JSON.parse(saved);
+    if (typeof value !== 'object' || value === null ||
+      typeof value.birth !== 'object' || value.birth === null ||
+      typeof value.chart !== 'object' || value.chart === null ||
+      !Array.isArray(value.messages)) return null;
+    return value;
+  } catch {
+    return null;
+  }
+}
+
+function getDailyQuestionUsed() {
+  try {
+    return localStorage.getItem(DAILY_QUESTION_KEY) === getTodayKey();
+  } catch {
+    return false;
+  }
+}
+
 function Icon({ name, size = 20, strokeWidth = 1.6 }) {
   const paths = {
     arrow: <><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></>,
@@ -65,11 +97,73 @@ function Icon({ name, size = 20, strokeWidth = 1.6 }) {
     shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></>,
     instagram: <><rect width="18" height="18" x="3" y="3" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></>,
     chevron: <path d="m6 9 6 6 6-6" />,
+    send: <><path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" /></>,
+    check: <path d="m5 12 4 4L19 6" />,
+    location: <><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></>,
+    sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></>,
+    star: <path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" />,
   };
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       {paths[name]}
     </svg>
+  );
+}
+
+function BirthChartReport({ chart }) {
+  const placements = [
+    { title: 'Sun sign', subtitle: 'Surya · purpose', placement: chart.sun, icon: 'sun' },
+    { title: 'Moon sign', subtitle: 'Chandra · inner world', placement: chart.moon, icon: 'moon' },
+    { title: 'Rising sign', subtitle: 'Lagna · first impression', placement: chart.ascendant, icon: 'sparkle' },
+  ];
+
+  return (
+    <div className="chart-report">
+      <div className="chart-report__header">
+        <div>
+          <p className="eyebrow"><span /> Your sidereal birth chart</p>
+          <h3>A celestial snapshot, <em>just for you.</em></h3>
+          <p className="chart-report__description">Planetary positions calculated from your local birth time using geocentric ephemerides, Lahiri ayanamsha and whole-sign houses.</p>
+        </div>
+        <span className="chart-report__verified"><Icon name="check" size={14} /> Calculated</span>
+      </div>
+      <div className="chart-report__highlights">
+        {placements.map(({ title, subtitle, placement, icon }) => (
+          <article className="chart-highlight" key={title}>
+            <span className="chart-highlight__icon"><Icon name={icon} size={19} /></span>
+            <span className="chart-highlight__label">{title}</span>
+            <strong>{placement.sign.sanskrit}</strong>
+            <span className="chart-highlight__english">{placement.sign.name} · {formatDegrees(placement.sign.degrees)}</span>
+            <small>{subtitle}</small>
+          </article>
+        ))}
+      </div>
+      <div className="chart-report__nakshatra"><span className="chart-report__nakshatra-symbol">✦</span><p>Your Janma Nakshatra<strong>{chart.nakshatra.name} <span>· Pada {chart.nakshatra.pada}</span></strong></p><span className="chart-report__system">27 lunar mansions</span></div>
+      <div className="chart-houses">
+        <h4>Planetary placements</h4>
+        <div className="chart-houses__grid">
+          {chart.houses.map((house) => (
+            <article className="chart-house" key={house.number}>
+              <span className="chart-house__number">HOUSE {String(house.number).padStart(2, '0')}</span>
+              <strong>{house.sign.name}</strong>
+              <span className="chart-house__planets">{house.planets.length ? house.planets.join(' · ') : '—'}</span>
+            </article>
+          ))}
+        </div>
+        <div className="chart-planet-table">
+          <div className="chart-planet-table__head"><span>Graha</span><span>Sidereal sign</span><span>Degree</span><span>Nakshatra</span></div>
+          {chart.planets.map((planet) => (
+            <div className="chart-planet-table__row" key={planet.name}>
+              <strong>{planet.name}<small>{planet.sanskrit}{planet.retrograde ? ' · Retrograde' : ''}</small></strong>
+              <span>{planet.sign.name}</span>
+              <span>{formatDegrees(planet.sign.degrees)}</span>
+              <span>{planet.nakshatra.name}<small>Pada {planet.nakshatra.pada}</small></span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <p className="chart-report__notice">For reflection and cultural interest—not a scientific prediction or a replacement for professional medical, legal, or financial advice.</p>
+    </div>
   );
 }
 
@@ -106,12 +200,105 @@ function KundliChart() {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [cart, setCart] = useState([]);
-  const [reading, setReading] = useState(null);
+  const [reading, setReading] = useState(() => getSavedReading());
+  const [birthName, setBirthName] = useState(() => getSavedReading()?.birth?.name ?? '');
+  const [placeQuery, setPlaceQuery] = useState(() => getSavedReading()?.birth?.placeName ?? '');
+  const [selectedPlace, setSelectedPlace] = useState(() => getSavedReading()?.birth?.place ?? null);
+  const [placeSuggestions, setPlaceSuggestions] = useState([]);
+  const [placeError, setPlaceError] = useState('');
+  const [placeLoading, setPlaceLoading] = useState(false);
+  const [rememberOnDevice, setRememberOnDevice] = useState(() => Boolean(getSavedReading()));
+  const [chatMessages, setChatMessages] = useState(() => getSavedReading()?.messages ?? []);
+  const [chatInput, setChatInput] = useState('');
+  const [chatSending, setChatSending] = useState(false);
+  const [chatError, setChatError] = useState('');
+  const [chatReady, setChatReady] = useState(false);
+  const [freeQuestionUsed, setFreeQuestionUsed] = useState(() => getDailyQuestionUsed());
   const [cartOpen, setCartOpen] = useState(false);
   const [consultOpen, setConsultOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState('');
   const [activeFaq, setActiveFaq] = useState(0);
   const [toast, setToast] = useState('');
+  const placeTimer = useRef(null);
+  const chatEndRef = useRef(null);
+  const cityInputRef = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/status')
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Assistant status is unavailable.');
+        return response.json();
+      })
+      .then((status) => { if (active) setChatReady(status.aiConfigured === true); })
+      .catch(() => { if (active) setChatReady(false); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => () => window.clearTimeout(placeTimer.current), []);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [chatMessages, chatSending, reading]);
+
+  const persistReading = (nextReading, nextMessages, shouldRemember = rememberOnDevice) => {
+    if (!shouldRemember) return;
+    try {
+      localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify({
+        birth: nextReading.birth,
+        chart: nextReading.chart,
+        messages: nextMessages,
+      }));
+    } catch {
+      setChatError('This browser could not save the reading on this device. You can continue without saving.');
+    }
+  };
+
+  const searchPlaces = (query) => {
+    setPlaceQuery(query);
+    setSelectedPlace(null);
+    setPlaceSuggestions([]);
+    setPlaceError('');
+    window.clearTimeout(placeTimer.current);
+    if (query.trim().length < 2) {
+      setPlaceLoading(false);
+      return;
+    }
+    setPlaceLoading(true);
+    placeTimer.current = window.setTimeout(async () => {
+      try {
+        const response = await fetch(`/api/places?q=${encodeURIComponent(query.trim())}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error ?? 'Birth-place search failed.');
+        setPlaceSuggestions(data.places);
+        if (data.places.length === 0) setPlaceError('No matching places yet. Try adding your state or country.');
+      } catch (error) {
+        setPlaceError(error.message);
+      } finally {
+        setPlaceLoading(false);
+      }
+    }, 350);
+  };
+
+  const selectPlace = async (place) => {
+    setSelectedPlace(place);
+    setPlaceQuery([place.name, place.admin1, place.country].filter(Boolean).join(', '));
+    setPlaceSuggestions([]);
+    setPlaceError('');
+    if (place.timeZone) return;
+    try {
+      const timezoneUrl = new URL('/api/timezone', window.location.origin);
+      timezoneUrl.searchParams.set('latitude', place.latitude);
+      timezoneUrl.searchParams.set('longitude', place.longitude);
+      const response = await fetch(timezoneUrl);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? 'The timezone could not be looked up.');
+      setSelectedPlace({ ...place, timeZone: data.timeZone });
+    } catch (error) {
+      setPlaceError(error.message);
+      setSelectedPlace(null);
+    }
+  };
 
   const announce = (message) => {
     setToast(message);
@@ -122,9 +309,95 @@ function App() {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const name = formData.get('name')?.trim();
-    if (!name) return;
-    setReading(name);
-    window.setTimeout(() => document.getElementById('reading')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+    if (!name || !selectedPlace) {
+      setPlaceError('Choose a birth place from the search suggestions before creating your chart.');
+      cityInputRef.current?.focus();
+      return;
+    }
+    try {
+      const birth = {
+        name,
+        birthDate: String(formData.get('birthDate')),
+        birthTime: String(formData.get('birthTime')),
+        place: selectedPlace,
+        placeName: placeQuery,
+      };
+      const chart = calculateVedicChart({
+        birthDate: birth.birthDate,
+        birthTime: birth.birthTime,
+        timeZone: selectedPlace.timeZone,
+        latitude: selectedPlace.latitude,
+        longitude: selectedPlace.longitude,
+      });
+      const nextReading = { birth, chart };
+      setReading(nextReading);
+      setBirthName(name);
+      setChatMessages([]);
+      setChatError('');
+      setFreeQuestionUsed(getDailyQuestionUsed());
+      persistReading(nextReading, []);
+      window.setTimeout(() => document.getElementById('reading')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+    } catch (error) {
+      setPlaceError(error.message);
+    }
+  };
+
+  const sendChatMessage = async (event, question = chatInput) => {
+    event?.preventDefault();
+    const content = question.trim();
+    if (!content || chatSending || freeQuestionUsed) return;
+    if (content.length > 1000) {
+      setChatError('Keep each question under 1,000 characters.');
+      return;
+    }
+    const nextMessages = [...chatMessages, { role: 'user', content }];
+    setChatMessages(nextMessages);
+    setChatInput('');
+    setChatError('');
+    setChatSending(true);
+    try {
+      const conversationContext = nextMessages.slice(-6);
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: conversationContext,
+          chart: {
+            sun: `${reading.chart.sun.sign.name} (${reading.chart.sun.sign.sanskrit})`,
+            moon: `${reading.chart.moon.sign.name} (${reading.chart.moon.sign.sanskrit})`,
+            ascendant: `${reading.chart.ascendant.sign.name} (${reading.chart.ascendant.sign.sanskrit})`,
+            nakshatra: `${reading.chart.nakshatra.name}, pada ${reading.chart.nakshatra.pada}`,
+          },
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? 'The assistant could not answer. Please try again.');
+      const answeredMessages = [...nextMessages, { role: 'assistant', content: result.reply }];
+      setChatMessages(answeredMessages);
+      setFreeQuestionUsed(true);
+      try {
+        localStorage.setItem(DAILY_QUESTION_KEY, getTodayKey());
+      } catch {
+        setChatError('The answer is ready, but your daily question limit could not be saved in this browser.');
+      }
+      persistReading(reading, answeredMessages);
+    } catch (error) {
+      setChatMessages(chatMessages);
+      setChatInput(content);
+      setChatError(error.message);
+    } finally {
+      setChatSending(false);
+    }
+  };
+
+  const clearSavedReading = () => {
+    try {
+      localStorage.removeItem(CHAT_STORAGE_KEY);
+      setRememberOnDevice(false);
+      announce('Saved chart and conversation removed from this device.');
+    } catch {
+      setChatError('This browser did not allow the saved reading to be removed.');
+    }
   };
 
   const addToCart = (product) => {
@@ -174,7 +447,7 @@ function App() {
               <form className="birth-form" id="kundli" onSubmit={handleReading}>
                 <div className="birth-form__heading">
                   <Icon name="sparkle" size={18} />
-                  <span>Begin with your birth details</span>
+                  <span>Create your Vedic birth chart</span>
                 </div>
                 <div className="birth-form__grid">
                   <label>
@@ -191,10 +464,23 @@ function App() {
                   </label>
                   <label>
                     <span className="sr-only">Place of birth</span>
-                    <input type="text" name="birthPlace" placeholder="City of birth" autoComplete="address-level2" required />
+                    <input ref={cityInputRef} type="text" name="birthPlace" placeholder="Search birth city" autoComplete="off" value={placeQuery} onChange={(event) => searchPlaces(event.target.value)} aria-label="Birth city" aria-autocomplete="list" aria-expanded={placeSuggestions.length > 0} aria-controls="birth-place-options" required />
                   </label>
                 </div>
-                <button className="button button--gold birth-form__submit" type="submit">Reveal my Kundli <Icon name="arrow" size={17} /></button>
+                {placeLoading && <p className="place-feedback" role="status">Finding matching birth places…</p>}
+                {placeError && <p className="place-feedback place-feedback--error" role="alert">{placeError}</p>}
+                {placeSuggestions.length > 0 && (
+                  <ul className="place-suggestions" id="birth-place-options" role="listbox" aria-label="Matching birth places">
+                    {placeSuggestions.map((place) => (
+                      <li key={`${place.id}-${place.latitude}-${place.longitude}`} role="option" aria-selected={selectedPlace?.id === place.id}>
+                        <button type="button" onClick={() => selectPlace(place)}><Icon name="location" size={16} /><span>{place.name}<small>{[place.admin1, place.country].filter(Boolean).join(', ')}</small></span><Icon name="arrow" size={15} /></button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {selectedPlace && <p className="place-selected"><Icon name="check" size={13} /> {selectedPlace.timeZone}</p>}
+                <label className="birth-form__privacy"><input type="checkbox" checked={rememberOnDevice} onChange={(event) => { setRememberOnDevice(event.target.checked); if (reading) persistReading(reading, chatMessages, event.target.checked); }} /><span>Remember my chart and conversation on this device</span></label>
+                <button className="button button--gold birth-form__submit" type="submit">Calculate my birth chart <Icon name="arrow" size={17} /></button>
                 <p className="birth-form__note"><Icon name="shield" size={13} /> Your birth details are kept private and secure.</p>
               </form>
             </div>
@@ -215,14 +501,32 @@ function App() {
         </section>
 
         {reading && (
-          <section className="reading-result" id="reading" aria-live="polite">
-            <div className="reading-result__icon"><Icon name="sparkle" size={24} /></div>
-            <div>
-              <p className="eyebrow">Your first glimpse</p>
-              <h2>The stars are beginning to speak, {reading}.</h2>
-              <p>Your birth details are ready for a deeper reading. Explore the shape of your cosmic blueprint with a personal consultation.</p>
+          <section className="reading-workspace" id="reading">
+            <div className="reading-workspace__heading">
+              <div><p className="eyebrow"><span /> Your personal astrology studio</p><h2>A little clarity for <em>{birthName || reading.birth.name}.</em></h2><p>{reading.birth.placeName} · Born {reading.birth.birthDate} at {reading.birth.birthTime}</p></div>
+              <button className="button button--outline reading-workspace__new" onClick={() => { setReading(null); setChatMessages([]); }}>New chart</button>
             </div>
-            <button className="button button--outline" onClick={() => setConsultOpen(true)}>Explore my reading <Icon name="arrow" size={16} /></button>
+            <BirthChartReport chart={reading.chart} />
+            <div className="chat-panel">
+              <div className="chat-panel__header">
+                <div className="chat-panel__avatar"><Icon name="sparkle" size={20} /></div>
+                <div><h3>Your astrology companion</h3><p><span className={chatReady ? 'chat-panel__status-dot chat-panel__status-dot--online' : 'chat-panel__status-dot'} /> {chatReady ? 'Here to explore your chart with you' : 'AI connection needs server setup'}</p></div>
+                <span className="chat-panel__daily">{freeQuestionUsed ? 'Today’s free question used' : '1 free question today'}</span>
+              </div>
+              <div className="chat-panel__disclaimer">Reflective Vedic astrology guidance—not guaranteed predictions or a substitute for professional advice.</div>
+              <div className="chat-messages" role="log" aria-label="Your conversation" aria-live="polite">
+                {chatMessages.length === 0 && <div className="chat-welcome"><span className="chat-welcome__icon"><Icon name="sparkle" size={23} /></span><h4>Ask the stars something that matters to you.</h4><p>Your chart is ready. Choose a question to begin your consultation.</p><div className="chat-starters">{['What themes stand out in my chart?', 'How can I work with my strengths?', 'What does my Moon nakshatra mean?'].map((prompt) => <button key={prompt} disabled={!chatReady || freeQuestionUsed} onClick={(event) => sendChatMessage(event, prompt)}>{prompt}<Icon name="arrow" size={14} /></button>)}</div></div>}
+                {chatMessages.map((message, index) => <article className={`chat-message chat-message--${message.role}`} key={`${index}-${message.role}`}><span className="chat-message__label">{message.role === 'user' ? 'YOU' : 'NAKSHATRA AURA'}</span><p>{message.content}</p></article>)}
+                {chatSending && <article className="chat-message chat-message--assistant"><span className="chat-message__label">NAKSHATRA AURA</span><p className="chat-typing"><i /><i /><i /><span>Reading your chart…</span></p></article>}
+                <div ref={chatEndRef} />
+              </div>
+              {chatError && <p className="chat-error" role="alert">{chatError}</p>}
+              {!chatReady && <div className="chat-setup-note"><Icon name="shield" size={15} /><span>To enable real AI replies, add <code>OPENAI_API_KEY</code> to the private server environment. Your chart is calculated locally; the AI reply needs a configured provider.</span></div>}
+              {!freeQuestionUsed && <form className="chat-composer" onSubmit={(event) => sendChatMessage(event)}><label htmlFor="chat-question" className="sr-only">Ask a question about your chart</label><textarea id="chat-question" rows="2" maxLength="1000" placeholder={chatReady ? 'Ask a thoughtful question about your chart…' : 'Add the server AI key to begin chatting…'} value={chatInput} onChange={(event) => setChatInput(event.target.value)} disabled={!chatReady || chatSending} /><button className="chat-composer__send" type="submit" disabled={!chatReady || chatSending || !chatInput.trim()} aria-label="Send your question"><Icon name="send" size={18} /></button><span className="chat-composer__hint">Your first question today is free · {chatInput.length}/1,000</span></form>}
+              {freeQuestionUsed && <div className="chat-limit"><p>Your free question for today has been used. Your limit resets tomorrow.</p><button className="button button--outline" onClick={() => { setSelectedPlan('Monthly'); setConsultOpen(true); }}>Explore paid plans <Icon name="arrow" size={14} /></button></div>}
+              {rememberOnDevice && <button className="chat-clear" onClick={clearSavedReading}>Remove saved chart and chat from this device</button>}
+              {!rememberOnDevice && <p className="chat-local-note">This chart and conversation stay in this tab unless you choose “Remember on this device”.</p>}
+            </div>
           </section>
         )}
 
