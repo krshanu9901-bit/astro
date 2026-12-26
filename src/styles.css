@@ -92,28 +92,32 @@ h1 em, h2 em { color: var(--gold-light); font-weight: 400; }
 
 .hero-art { position: relative; min-height: 480px; display: grid; place-items: center; }
 .hero-art__halo { position: absolute; width: min(94%, 465px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle,rgba(221,177,96,.26) 0%,rgba(161,124,66,.12) 39%,transparent 70%); }
-.hero-art__chart { position: relative; z-index: 1; width: min(96%, 440px); filter: drop-shadow(0 0 18px rgba(255,209,127,.2)); }
+.hero-art__chart { position: relative; z-index: 1; width: min(96%, 440px); filter: drop-shadow(0 20px 22px rgba(0,0,0,.48)) drop-shadow(0 0 18px rgba(255,209,127,.17)); transform: perspective(1000px) rotateX(9deg) rotateY(-4deg); }
 .cosmic-blueprint { width: 100%; overflow: visible; }
-.cosmic-blueprint__chart-lines { fill: none; stroke: #d4ad68; stroke-width: 1; }
-.cosmic-blueprint__chart-lines rect:nth-child(2) { stroke-opacity: .78; }
-.cosmic-blueprint__chart-lines path { stroke: rgba(225,194,135,.77); stroke-width: .9; }
-.cosmic-blueprint__orbits { fill: none; stroke: rgba(217,184,123,.2); stroke-width: .8; transform-origin: 250px 250px; animation: blueprint-orbit 90s linear infinite; }
-.cosmic-blueprint__orbits ellipse:nth-child(2) { stroke: rgba(217,184,123,.13); stroke-dasharray: 2 8; animation: blueprint-drift 58s linear infinite; transform-origin: 250px 250px; }
-.cosmic-blueprint__chart-lines rect, .cosmic-blueprint__chart-lines path { stroke-dasharray: 2000; stroke-dashoffset: 2000; animation: blueprint-draw 2.4s cubic-bezier(.2,.7,.25,1) forwards; }
-.cosmic-blueprint__chart-lines rect:nth-child(2) { animation-delay: .35s; }
-.cosmic-blueprint__chart-lines path { animation-delay: .7s; }
-.cosmic-blueprint__houses, .cosmic-blueprint__numbers { text-anchor: middle; }
-.cosmic-blueprint__houses { fill: #e4c889; font-family: 'Avenir Next', Avenir, sans-serif; font-size: 10px; letter-spacing: .08em; }
-.cosmic-blueprint__center { fill: #fff0be; font-size: 17px; }
-.cosmic-blueprint__numbers { fill: #aa8a56; font-family: 'Avenir Next', Avenir, sans-serif; font-size: 9px; }
+.cosmic-blueprint__backing { fill: #080a0d; stroke: #886e44; stroke-width: 1.2; }
+.cosmic-blueprint__face { fill: url(#wheel-face); stroke: #d4b16d; stroke-width: 2; }
+.cosmic-blueprint__wheel { fill: none; stroke: url(#wheel-metal); stroke-width: 1; transform-box: view-box; transform-origin: 250px 250px; animation: wheel-turn 150s linear infinite; }
+.cosmic-blueprint__rim { stroke-width: 2; }
+.cosmic-blueprint__rim-inner { stroke-width: .7; opacity: .75; }
+.cosmic-blueprint__tick { stroke: rgba(225,194,135,.65); stroke-width: .7; }
+.cosmic-blueprint__tick--major { stroke: #e8ca8d; stroke-width: 1.2; }
+.cosmic-blueprint__sign-ring { stroke: rgba(216,182,116,.8); stroke-width: 1.1; }
+.cosmic-blueprint__zodiac { fill: #eed398; stroke: rgba(213,176,105,.64); stroke-width: .75; }
+.cosmic-blueprint__zodiac text { fill: #f1d69a; stroke: none; font-family: Georgia, serif; font-size: 25px; text-anchor: middle; dominant-baseline: middle; }
+.cosmic-blueprint__houses { fill: none; stroke: rgba(215,183,123,.68); stroke-width: .8; }
+.cosmic-blueprint__houses text { fill: #c7a86d; stroke: none; font-family: 'Avenir Next', Avenir, sans-serif; font-size: 9px; text-anchor: middle; dominant-baseline: middle; }
+.cosmic-blueprint__aspects { fill: none; stroke: rgba(121,155,183,.68); stroke-width: 1; }
+.cosmic-blueprint__aspects path:nth-child(2) { stroke: rgba(195,117,103,.49); stroke-width: .8; }
+.cosmic-blueprint__planet-glyphs { fill: #ffdf9a; stroke: none; font-family: Georgia, serif; font-size: 19px; text-anchor: middle; dominant-baseline: middle; filter: drop-shadow(0 0 5px rgba(255,222,159,.6)); }
+.cosmic-blueprint__sun-core { fill: rgba(231,194,118,.13); stroke: #f1d69a; stroke-width: 1; }
+.cosmic-blueprint__sun-core-inner { fill: #ffe7a9; stroke: none; filter: drop-shadow(0 0 7px rgba(255,222,159,.85)); }
 .cosmic-blueprint__stars { fill: #ffdf9a; }
 .cosmic-blueprint__stars circle { transform-box: fill-box; transform-origin: center; animation: blueprint-twinkle 2.8s ease-in-out infinite alternate; }
 .cosmic-blueprint__stars circle:nth-child(2) { animation-delay: .7s; }
 .cosmic-blueprint__stars circle:nth-child(3) { animation-delay: 1.4s; }
 .cosmic-blueprint__stars circle:nth-child(4) { animation-delay: 2.1s; }
 .cosmic-blueprint__traveler { fill: #ffe6aa; filter: drop-shadow(0 0 5px rgba(255,222,159,.9)); transform-origin: 250px 250px; }
-.cosmic-blueprint__traveler--one { animation: blueprint-orbit 24s linear infinite; }
-.cosmic-blueprint__traveler--two { opacity: .6; animation: blueprint-drift 32s linear infinite; }
+.cosmic-blueprint__traveler { transform-box: view-box; animation: wheel-turn 36s linear infinite; }
 .kundli-chart { width: 100%; overflow: visible; fill: none; stroke: #e0bb70; stroke-width: .8; }
 .kundli-chart rect:nth-child(2) { stroke-opacity: .8; }
 .kundli-chart__labels { fill: #dfc58e; stroke: none; font-family: 'Avenir Next', Avenir, sans-serif; font-size: 11px; letter-spacing: .06em; text-anchor: middle; }
@@ -126,15 +130,12 @@ h1 em, h2 em { color: var(--gold-light); font-weight: 400; }
 .hero-art__caption small { color: #c6a86f; font-size: 8px; letter-spacing: .15em; }
 .hero-art__caption div span { color: #d1cbc1; font-family: var(--serif); font-size: 14px; line-height: 1.3; }
 .hero-art__seal { position: absolute; top: 18%; left: 1%; color: rgba(205,174,113,.75); font-size: 8px; line-height: 1.5; letter-spacing: .21em; text-align: center; transform: rotate(-12deg); }
-@keyframes blueprint-draw { to { stroke-dashoffset: 0; } }
-@keyframes blueprint-orbit { to { transform: rotate(360deg); } }
-@keyframes blueprint-drift { to { transform: rotate(-360deg); } }
+@keyframes wheel-turn { to { transform: rotate(360deg); } }
 @keyframes blueprint-twinkle { from { opacity: .35; scale: .72; } to { opacity: 1; scale: 1.3; } }
 @keyframes moon-glow { from { text-shadow: 0 0 16px rgba(222,194,132,.2); } to { text-shadow: 0 0 31px rgba(222,194,132,.6); } }
 @media (prefers-reduced-motion: reduce) {
-  .cosmic-blueprint__orbits, .cosmic-blueprint__orbits ellipse:nth-child(2),
-  .cosmic-blueprint__chart-lines rect, .cosmic-blueprint__chart-lines path,
-  .cosmic-blueprint__stars circle, .cosmic-blueprint__traveler, .hero-art__moon {
+  .cosmic-blueprint__wheel, .cosmic-blueprint__stars circle,
+  .cosmic-blueprint__traveler, .hero-art__moon {
     animation: none;
     stroke-dashoffset: 0;
   }

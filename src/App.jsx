@@ -198,13 +198,37 @@ function KundliChart() {
 }
 
 function CosmicBlueprint() {
+  const signs = ['\u2648\uFE0E', '\u2649\uFE0E', '\u264A\uFE0E', '\u264B\uFE0E', '\u264C\uFE0E', '\u264D\uFE0E', '\u264E\uFE0E', '\u264F\uFE0E', '\u2650\uFE0E', '\u2651\uFE0E', '\u2652\uFE0E', '\u2653\uFE0E'];
+  const planets = [
+    { glyph: '☉', x: 250, y: 180 },
+    { glyph: '☽', x: 289, y: 212 },
+    { glyph: '☿', x: 218, y: 227 },
+    { glyph: '♀', x: 275, y: 269 },
+    { glyph: '♂', x: 210, y: 284 },
+    { glyph: '♃', x: 307, y: 253 },
+    { glyph: '♄', x: 192, y: 258 },
+    { glyph: '☊', x: 267, y: 316 },
+  ];
+
   return (
-    <svg className="cosmic-blueprint" viewBox="0 0 500 500" role="img" aria-label="Animated cosmic blueprint with a Vedic birth chart, celestial orbits and planetary markers">
+    <svg className="cosmic-blueprint" viewBox="0 0 500 500" role="img" aria-label="Animated, detailed circular Vedic astrology chart wheel with zodiac signs, houses and planetary markers">
       <defs>
         <radialGradient id="blueprint-aura">
           <stop offset="0" stopColor="#dfb96f" stopOpacity=".16" />
           <stop offset=".65" stopColor="#dfb96f" stopOpacity=".035" />
           <stop offset="1" stopColor="#dfb96f" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="wheel-metal" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f3d89b" />
+          <stop offset=".26" stopColor="#937345" />
+          <stop offset=".52" stopColor="#e7ca8b" />
+          <stop offset=".76" stopColor="#80633d" />
+          <stop offset="1" stopColor="#e2c17e" />
+        </linearGradient>
+        <radialGradient id="wheel-face" cx=".35" cy=".28" r=".8">
+          <stop offset="0" stopColor="#4a4030" />
+          <stop offset=".48" stopColor="#24232a" />
+          <stop offset="1" stopColor="#111318" />
         </radialGradient>
         <filter id="blueprint-glow" x="-100%" y="-100%" width="300%" height="300%">
           <feGaussianBlur stdDeviation="3.5" result="blur" />
@@ -212,34 +236,53 @@ function CosmicBlueprint() {
         </filter>
       </defs>
       <circle className="cosmic-blueprint__aura" cx="250" cy="250" r="230" fill="url(#blueprint-aura)" />
-      <g className="cosmic-blueprint__orbits">
-        <ellipse cx="250" cy="250" rx="218" ry="112" transform="rotate(-28 250 250)" />
-        <ellipse cx="250" cy="250" rx="202" ry="155" transform="rotate(38 250 250)" />
-        <circle cx="250" cy="250" r="226" />
-      </g>
-      <g className="cosmic-blueprint__chart-lines">
-        <rect x="76" y="76" width="348" height="348" />
-        <rect x="76" y="76" width="348" height="348" transform="rotate(45 250 250)" />
-        <path d="M76 76 424 424M424 76 76 424M250 76v348M76 250h348" />
+      <circle className="cosmic-blueprint__backing" cx="250" cy="260" r="229" />
+      <circle className="cosmic-blueprint__face" cx="250" cy="250" r="229" />
+      <g className="cosmic-blueprint__wheel" filter="url(#blueprint-glow)">
+        <circle className="cosmic-blueprint__rim" cx="250" cy="250" r="229" />
+        <circle className="cosmic-blueprint__rim-inner" cx="250" cy="250" r="222" />
+        {Array.from({ length: 60 }, (_, tick) => {
+          const angle = tick * 6;
+          const inner = tick % 5 === 0 ? 224 : 227;
+          return (
+            <path className={tick % 5 === 0 ? 'cosmic-blueprint__tick cosmic-blueprint__tick--major' : 'cosmic-blueprint__tick'} key={tick}
+              transform={`rotate(${angle} 250 250)`} d={`M250 ${inner}v${230 - inner}`} />
+          );
+        })}
+        <circle className="cosmic-blueprint__sign-ring" cx="250" cy="250" r="170" />
+        <g className="cosmic-blueprint__zodiac">
+          {signs.map((sign, index) => (
+            <g key={sign} transform={`rotate(${index * 30} 250 250)`}>
+              <path d="M250 80v27" />
+              <text transform={`rotate(${-index * 30} 250 250)`} x="250" y="101">{sign}</text>
+            </g>
+          ))}
+        </g>
       </g>
       <g className="cosmic-blueprint__houses">
-        <text x="250" y="129">SU</text><text x="335" y="173">MO</text>
-        <text x="378" y="256">MA</text><text x="334" y="342">RA</text>
-        <text x="250" y="382">VE</text><text x="164" y="342">ME</text>
-        <text x="122" y="256">JU</text><text x="164" y="173">SA</text>
-        <text x="250" y="254" className="cosmic-blueprint__center">✦</text>
+        <circle cx="250" cy="250" r="143" />
+        <circle cx="250" cy="250" r="100" />
+        {Array.from({ length: 12 }, (_, house) => (
+          <g key={house} transform={`rotate(${house * 30 + 15} 250 250)`}>
+            <path d="M250 107v43" />
+            <text x="250" y="135" transform={`rotate(${-house * 30 - 15} 250 250)`}>{house + 1}</text>
+          </g>
+        ))}
       </g>
-      <g className="cosmic-blueprint__numbers">
-        <text x="250" y="169">1</text><text x="320" y="204">2</text>
-        <text x="320" y="292">3</text><text x="250" y="330">4</text>
-        <text x="180" y="292">5</text><text x="180" y="204">6</text>
+      <g className="cosmic-blueprint__aspects">
+        <path d="M250 250 250 170M250 250 328 220M250 250 317 310M250 250 183 310M250 250 172 220" />
+        <path d="M250 170 317 310M328 220 183 310M172 220 317 310" />
       </g>
+      <g className="cosmic-blueprint__planet-glyphs">
+        {planets.map((planet) => <text key={planet.glyph} x={planet.x} y={planet.y}>{planet.glyph}</text>)}
+      </g>
+      <circle className="cosmic-blueprint__sun-core" cx="250" cy="250" r="11" />
+      <circle className="cosmic-blueprint__sun-core-inner" cx="250" cy="250" r="3" />
       <g className="cosmic-blueprint__stars" filter="url(#blueprint-glow)">
-        <circle cx="94" cy="83" r="2.3" /><circle cx="404" cy="111" r="1.8" />
-        <circle cx="409" cy="407" r="2.1" /><circle cx="111" cy="403" r="1.7" />
+        <circle cx="76" cy="131" r="2.3" /><circle cx="405" cy="109" r="1.8" />
+        <circle cx="405" cy="387" r="2.1" /><circle cx="95" cy="382" r="1.7" />
       </g>
-      <circle className="cosmic-blueprint__traveler cosmic-blueprint__traveler--one" cx="250" cy="24" r="4" />
-      <circle className="cosmic-blueprint__traveler cosmic-blueprint__traveler--two" cx="250" cy="24" r="3" />
+      <circle className="cosmic-blueprint__traveler" cx="250" cy="27" r="4" />
     </svg>
   );
 }
